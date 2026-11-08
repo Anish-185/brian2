@@ -2724,6 +2724,19 @@ def test_synapses_to_synapses():
     assert_array_equal(target.v, [5, 3, 4])
 
 
+@pytest.mark.codegen_independent
+def test_synaptic_subgroup_source_target():
+    # A SynapticSubgroup is only an indexing helper and cannot be used as the
+    # source or target of another Synapses object
+    group = NeuronGroup(3, "v : 1", threshold="True")
+    conn = Synapses(group, group, "w : 1")
+    conn.connect(j="i")
+    with pytest.raises(TypeError, match="as the target of .*i_post > 0"):
+        Synapses(group, conn[1:], on_pre="w_post += 1")
+    with pytest.raises(TypeError, match="as the source of .*i_pre > 0"):
+        Synapses(conn[1:], group, "x : 1")
+
+
 @pytest.mark.standalone_compatible
 def test_synapses_to_synapses_connection_array():
     source = SpikeGeneratorGroup(3, [0, 1, 2], [0, 0, 0] * ms, period=2 * ms)

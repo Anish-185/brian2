@@ -924,6 +924,20 @@ class Synapses(Group):
         self._connect_called = False
         self.codeobj_class = codeobj_class
 
+        # SynapticSubgroup is only a helper for indexing, not a real group
+        for role, group, suffix in [
+            ("source", source, "_pre"),
+            ("target", target, "_post"),
+        ]:
+            if isinstance(group, SynapticSubgroup):
+                raise TypeError(
+                    f"Cannot use a subgroup of synapses as the {role} of "
+                    f"'{self.name}'. Use the full Synapses object "
+                    f"'{group.synapses.name}' as the {role} instead, and "
+                    "select synapses with a condition, e.g. "
+                    f"connect(condition='i{suffix} > 0')."
+                )
+
         self.source = source
         self.add_dependency(source)
         if target is None:
